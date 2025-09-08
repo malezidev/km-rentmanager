@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rental Property Manager</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            padding: 20px;
+            color: #1a202c;
+        }
+
+        .header {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .month-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        select, input {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .summary-card .label {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .summary-card .value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .alerts {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 16px;
+            margin-bottom: 20px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .alerts h3 {
+            color: #92400e;
+            margin-bottom: 8px;
+        }
+
+        .alert-item {
+            color: #92400e;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-weight: 500;
+            color: #6b7280;
+        }
+
+        .tab.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .apartments {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 16px;
+        }
+
+        .apartment {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .apartment-header {
+            background: #374151;
+            color: white;
+            padding: 16px 20px;
+            font-weight: 600;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tenant-info {
+            background: #f9fafb;
+            padding: 12px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .apt-settings-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .bill-row {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .bill-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .bill-name {
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-paid { background: #10b981; }
+        .status-partial { background: #f59e0b; }
+        .status-pending { background: #ef4444; }
+        .status-overpaid { background: #8b5cf6; }
+
+        .bill-amounts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .amount-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .amount-label {
+            color: #6b7280;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .amount-input {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .amount-input input {
+            flex: 1;
+            padding: 6px 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            text-align: right;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .payment-history {
+            background: #f0f9ff;
+            padding: 8px 20px;
+            border-top: 1px solid #e0e7ff;
+            font-size: 12px;
+            color: #1e40af;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+        }
+
+        .btn-success {
+            background: #10b981;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+        }
+
+        .backup-info {
+            background: #dbeafe;
+            border: 1px solid #3b82f6;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #1e40af;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .receipt {
+            font-family: 'Courier New', monospace;
+            white-space: pre-line;
+            background: #f9fafb;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .apartments {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .bill-amounts {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏢 Rental Property Manager</h1>
+        <div class="header-controls">
+            <div class="month-selector">
+                <label>Month:</label>
+                <select id="monthSelect"></select>
+                <select id="yearSelect"></select>
+            </div>
+            <button onclick="showOutstandingReport()">📋 Outstanding</button>
+            <button onclick="showBackupManager()">💾 Backup</button>
+            <button onclick="generateMonthlyReport()">📊 Report</button>
+        </div>
+    </div>
+
+    <div id="alertsContainer"></div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('payments')">💰 Payments</button>
+        <button class="tab" onclick="switchTab('tenants')">👥 Tenants</button>
+        <button class="tab" onclick="switchTab('history')">📈 History</button>
+        <button class="tab" onclick="switchTab('settings')">⚙️ Settings</button>
+    </div>
+
+    <div id="payments-tab" class="tab-content active">
+        <div class="summary">
+            <div class="summary-card">
+                <div class="label">Total Owed This Month</div>
+                <div class="value" id="totalOwed">KSh 0</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Total Paid</div>
+                <div class="value" id="totalPaid">KSh 0</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Outstanding</div>
+                <div class="value" id="totalOutstanding">KSh 0</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Collection Rate</div>
+                <div class="value" id="collectionRate">0%</div>
+            </div>
+        </div>
+
+        <div class="apartments" id="apartmentsContainer"></div>
+    </div>
+
+    <div id="tenants-tab" class="tab-content">
+        <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+            <h2 style="margin-bottom: 20px;">Tenant Management</h2>
+            <button onclick="showTenantForm()">➕ Add New Tenant</button>
+            <div id="tenantsContainer" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <div id="history-tab" class="tab-content">
+        <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+            <h2 style="margin-bottom: 20px;">Payment History</h2>
+            <div class="form-row" style="margin-bottom: 20px;">
+                <div>
+                    <label>Apartment:</label>
+                    <select id="historyApartment">
+                        <option value="">All Apartments</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Bill Type:</label>
+                    <select id="historyBillType">
+                        <option value="">All Bills</option>
+                    </select>
+                </div>
+            </div>
+            <div id="historyContainer"></div>
+        </div>
+    </div>
+
+    <div id="settings-tab" class="tab-content">
+        <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+            <h2 style="margin-bottom: 20px;">Settings</h2>
+            
+            <div class="form-group">
+                <h3>Property Information</h3>
+                <div class="form-row">
+                    <div>
+                        <label>Property Name:</label>
+                        <input type="text" id="propertyName" placeholder="My Rental Property">
+                    </div>
+                    <div>
+                        <label>Owner Name:</label>
+                        <input type="text" id="ownerName" placeholder="Your Name">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <h3>Default Bill Amounts</h3>
+                <div class="form-row">
+                    <div>
+                        <label>Default Rent (KSh):</label>
+                        <input type="number" id="defaultRent" value="95000">
+                    </div>
+                    <div>
+                        <label>Default Service Charge (KSh):</label>
+                        <input type="number" id="defaultService" value="9500">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <h3>Notification Settings</h3>
+                <div class="form-row">
+                    <div>
+                        <label>Reminder Days Before Due:</label>
+                        <input type="number" id="reminderDays" value="5">
+                    </div>
+                    <div>
+                        <label>Auto-Backup Interval:</label>
+                        <select id="backupInterval">
+                            <option value="daily">Daily</option>
+                            <option value="weekly" selected>Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="saveSettings()" class="btn-success">💾 Save Settings</button>
+        </div>
+    </div>
+
+    <script>
+        const apartments = ['Hse1', 'Hse2', 'Hse3', 'Hse4', 'Hse5', 'Hse6', 'Hse7'];
+        const billTypes = ['Rent', 'Service Charge', 'Electricity', 'Water'];
+        const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        
+        let data = {
+            tenants: {},
+            bills: {},
+            apartmentDefaults: {},
+            paymentHistory: [],
+            settings: {
+                propertyName: 'My Rental Property',
+                ownerName: '',
+                defaultRent: 95000,
+                defaultService: 9500,
+                reminderDays: 5,
+                backupInterval: 'weekly'
+            }
+        };
+
+        // Initialize data structure
+        function initializeData() {
+            apartments.forEach(apt => {
+                if (!data.tenants[apt]) {
+                    data.tenants[apt] = {
+                        name: '',
+                        phone: '',
+                        email: '',
+                        moveInDate: '',
+                        securityDeposit: 0,
+                        status: 'active'
+                    };
+                }
+                
+                if (!data.bills[apt]) {
+                    data.bills[apt] = {};
+                    billTypes.forEach(bill => {
+                        data.bills[apt][bill] = {};
+                    });
+                }
+                
+                if (!data.apartmentDefaults[apt]) {
+                    data.apartmentDefaults[apt] = {
+                        'Rent': 95000,
+                        'Service Charge': 9500,
+                        'Electricity': 0,
+                        'Water': 0
+                    };
+                }
+            });
+            
+            loadFromStorage();
+            saveToStorage();
+        }
+
+        function loadFromStorage() {
+            const stored = localStorage.getItem('rentalPropertyData');
+            if (stored) {
+                const loadedData = JSON.parse(stored);
+                data = { ...data, ...loadedData };
+                
+                // Update UI elements
+                if (data.settings) {
+                    document.getElementById('propertyName').value = data.settings.propertyName || 'My Rental Property';
+                    document.getElementById('ownerName').value = data.settings.ownerName || '';
+                    document.getElementById('defaultRent').value = data.settings.defaultRent || 95000;
+                    document.getElementById('defaultService').value = data.settings.defaultService || 9500;
+                    document.getElementById('reminderDays').value = data.settings.reminderDays || 5;
+                    document.getElementById('backupInterval').value = data.settings.backupInterval || 'weekly';
+                    
+                    document.title = data.settings.propertyName + ' - Rental Manager';
+                    document.querySelector('h1').textContent = '🏢 ' + data.settings.propertyName;
+                }
+            }
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('rentalPropertyData', JSON.stringify(data));
+            localStorage.setItem('lastBackup', new Date().toISOString());
+        }
+
+        function getCurrentKey() {
+            const month = document.getElementById('monthSelect').value;
+            const year = document.getElementById('yearSelect').value;
+            return `${year}-${month}`;
+        }
+
+        function getDataForMonth(apt, bill, key) {
+            if (!data.bills[apt][bill][key]) {
+                const expectedAmount = data.apartmentDefaults[apt][bill];
+                data.bills[apt][bill][key] = {
+                    owed: expectedAmount,
+                    paid: 0,
+                    lastPaymentDate: null,
+                    paymentMethod: 'cash'
+                };
+            }
+            return data.bills[apt][bill][key];
+        }
+
+        function getStatus(owed, paid) {
+            if (owed === 0) return paid > 0 ? 'overpaid' : 'pending';
+            if (paid === 0) return 'pending';
+            if (paid >= owed) return paid > owed ? 'overpaid' : 'paid';
+            return 'partial';
+        }
+
+        function recordPayment(apt, bill, amount, method = 'cash') {
+            const key = getCurrentKey();
+            const billData = getDataForMonth(apt, bill, key);
+            const oldPaid = billData.paid;
+            
+            billData.paid = parseFloat(amount) || 0;
+            billData.lastPaymentDate = new Date().toISOString();
+            billData.paymentMethod = method;
+            
+            // Record in payment history
+            if (billData.paid > oldPaid) {
+                data.paymentHistory.push({
+                    date: new Date().toISOString(),
+                    apartment: apt,
+                    tenant: data.tenants[apt].name || apt,
+                    billType: bill,
+                    month: key,
+                    amount: billData.paid - oldPaid,
+                    method: method,
+                    balance: billData.owed - billData.paid
+                });
+            }
+            
+            saveToStorage();
+            renderCurrentView();
+        }
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'tenants') renderTenants();
+            if (tabName === 'history') renderHistory();
+        }
+
+        function renderApartments() {
+            const container = document.getElementById('apartmentsContainer');
+            const key = getCurrentKey();
+            
+            container.innerHTML = '';
+
+            apartments.forEach(apt => {
+                const apartmentDiv = document.createElement('div');
+                apartmentDiv.className = 'apartment';
+                
+                const tenant = data.tenants[apt];
+                const tenantDisplay = tenant.name ? 
+                    `${tenant.name} | ${tenant.phone || 'No phone'}` : 
+                    'No tenant assigned';
+
+                const header = document.createElement('div');
+                header.className = 'apartment-header';
+                header.innerHTML = `
+                    <span>${apt}</span>
+                    <button class="apt-settings-btn" onclick="showApartmentSettings('${apt}')">⚙️</button>
+                `;
+                apartmentDiv.appendChild(header);
+
+                // Tenant info
+                const tenantInfo = document.createElement('div');
+                tenantInfo.className = 'tenant-info';
+                tenantInfo.textContent = tenantDisplay;
+                apartmentDiv.appendChild(tenantInfo);
+
+                // Outstanding alert
+                const outstanding = getOutstandingBillsForApartment(apt, key);
+                if (outstanding.length > 0) {
+                    const alertDiv = document.createElement('div');
+                    alertDiv.style.cssText = 'background: #fef3c7; color: #92400e; padding: 12px 20px; font-size: 13px; border-bottom: 1px solid #f59e0b;';
+                    alertDiv.innerHTML = `⚠️ ${outstanding.length} outstanding bill(s) from previous months`;
+                    apartmentDiv.appendChild(alertDiv);
+                }
+
+                billTypes.forEach(bill => {
+                    const billData = getDataForMonth(apt, bill, key);
+                    const status = getStatus(billData.owed, billData.paid);
+
+                    const billRow = document.createElement('div');
+                    billRow.className = 'bill-row';
+
+                    billRow.innerHTML = `
+                        <div class="bill-header">
+                            <div class="bill-name">
+                                <div class="status-indicator status-${status}"></div>
+                                ${bill}
+                            </div>
+                            ${billData.lastPaymentDate ? 
+                                `<span style="font-size: 12px; color: #6b7280;">
+                                    Last: ${new Date(billData.lastPaymentDate).toLocaleDateString()}
+                                </span>` : ''
+                            }
+                        </div>
+                        <div class="bill-amounts">
+                            <div class="amount-group">
+                                <div class="amount-label">Amount Owed</div>
+                                <div class="amount-input">
+                                    <span style="color: #6b7280; font-size: 12px;">KSh</span>
+                                    <input type="number" 
+                                           value="${billData.owed}" 
+                                           onchange="updateOwed('${apt}', '${bill}', this.value)">
+                                </div>
+                            </div>
+                            <div class="amount-group">
+                                <div class="amount-label">Amount Paid</div>
+                                <div class="amount-input">
+                                    <span style="color: #6b7280; font-size: 12px;">KSh</span>
+                                    <input type="number" 
+                                           value="${billData.paid}" 
+                                           onchange="recordPayment('${apt}', '${bill}', this.value)">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    if (status === 'paid' && billData.paid > 0) {
+                        const historyDiv = document.createElement('div');
+                        historyDiv.className = 'payment-history';
+                        historyDiv.innerHTML = `✅ Paid KSh ${billData.paid.toLocaleString()} via ${billData.paymentMethod} 
+                            <button onclick="generateReceipt('${apt}', '${bill}', '${key}')" class="btn-secondary btn-small" style="margin-left: 8px;">Receipt</button>`;
+                        billRow.appendChild(historyDiv);
+                    }
+
+                    apartmentDiv.appendChild(billRow);
+                });
+
+                container.appendChild(apartmentDiv);
+            });
+
+            updateSummary();
+            updateAlerts();
+        }
+
+        function updateOwed(apt, bill, value) {
+            const key = getCurrentKey();
+            const billData = getDataForMonth(apt, bill, key);
+            billData.owed = parseFloat(value) || 0;
+            saveToStorage();
+            renderApartments();
+        }
+
+        function updateSummary() {
+            const key = getCurrentKey();
+            let totalOwed = 0, totalPaid = 0;
+
+            apartments.forEach(apt => {
+                billTypes.forEach(bill => {
+                    const billData = getDataForMonth(apt, bill, key);
+                    totalOwed += billData.owed;
+                    totalPaid += billData.paid;
+                });
+            });
+
+            const outstanding = totalOwed - totalPaid;
+            const rate = totalOwed > 0 ? ((totalPaid / totalOwed) * 100).toFixed(1) : 0;
+
+            document.getElementById('totalOwed').textContent = `KSh ${totalOwed.toLocaleString()}`;
+            document.getElementById('totalPaid').textContent = `KSh ${totalPaid.toLocaleString()}`;
+            document.getElementById('totalOutstanding').textContent = `KSh ${outstanding.toLocaleString()}`;
+            document.getElementById('collectionRate').textContent = `${rate}%`;
+        }
+
+        function updateAlerts() {
+            const container = document.getElementById('alertsContainer');
+            const alerts = [];
+            
+            // Check for overdue payments
+            const currentKey = getCurrentKey();
+            let totalOverdue = 0;
+            
+            apartments.forEach(apt => {
+                const outstanding = getOutstandingBillsForApartment(apt, currentKey);
+                if (outstanding.length > 0) {
+                    const apartmentTotal = outstanding.reduce((sum, bill) => sum + bill.outstanding, 0);
+                    totalOverdue += apartmentTotal;
+                    alerts.push(`${apt}: KSh ${apartmentTotal.toLocaleString()} overdue from ${outstanding.length} bill(s)`);
+                }
+            });
+
+            if (alerts.length > 0) {
+                container.innerHTML = `
+                    <div class="alerts">
+                        <h3>⚠️ Payment Alerts (KSh ${totalOverdue.toLocaleString()} total overdue)</h3>
+                        ${alerts.map(alert => `<div class="alert-item">${alert}</div>`).join('')}
+                    </div>
+                `;
+            } else {
+                container.innerHTML = '';
+            }
+        }
+
+        function getOutstandingBillsForApartment(apt, currentKey) {
+            const outstanding = [];
+            const [currentYear, currentMonth] = currentKey.split('-').map(Number);
+            
+            for (let year = 2024; year <= currentYear; year++) {
+                const startMonth = 0;
+                const endMonth = year === currentYear ? currentMonth : 11;
+                
+                for (let month = startMonth; month < endMonth; month++) {
+                    const key = `${year}-${month}`;
+                    
+                    billTypes.forEach(bill => {
+                        if (data.bills[apt] && data.bills[apt][bill] && data.bills[apt][bill][key]) {
+                            const billData = data.bills[apt][bill][key];
+                            if (billData.owed > 0 && billData.paid < billData.owed) {
+                                outstanding.push({
+                                    bill,
+                                    month: months[month] + ' ' + year,
+                                    owed: billData.owed,
+                                    paid: billData.paid,
+                                    outstanding: billData.owed - billData.paid
+                                });
+                            }
+                        }
+                    });
+                }
+            }
+            
+            return outstanding;
+        }
+
+        function showOutstandingReport() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            
+            let content = `
+                <div class="modal-content">
+                    <div style="padding: 24px; border-bottom: 1px solid #e5e7eb;">
+                        <h2 style="margin: 0;">📋 Outstanding Bills Report</h2>
+                    </div>
+                    <div style="padding: 24px; max-height: 60vh; overflow-y: auto;">
+            `;
+            
+            let totalOutstanding = 0;
+            let hasOutstanding = false;
+            
+            apartments.forEach(apt => {
+                const currentKey = getCurrentKey();
+                const outstanding = getOutstandingBillsForApartment(apt, currentKey);
+                
+                if (outstanding.length > 0) {
+                    hasOutstanding = true;
+                    let aptTotal = outstanding.reduce((sum, item) => sum + item.outstanding, 0);
+                    totalOutstanding += aptTotal;
+                    
+                    content += `
+                        <div style="margin-bottom: 24px;">
+                            <h3 style="color: #374151; margin-bottom: 12px;">${apt}</h3>
+                            <div style="background: #f9fafb; border-radius: 8px; overflow: hidden;">
+                    `;
+                    
+                    outstanding.forEach(item => {
+                        const statusColor = item.paid === 0 ? '#ef4444' : '#f59e0b';
+                        content += `
+                            <div style="padding: 12px 16px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-weight: 500; color: #1f2937;">${item.bill} - ${item.month}</div>
+                                    <div style="font-size: 14px; color: #6b7280;">
+                                        Owed: KSh ${item.owed.toLocaleString()} | Paid: KSh ${item.paid.toLocaleString()}
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-weight: 600; color: ${statusColor};">
+                                        KSh ${item.outstanding.toLocaleString()}
+                                    </div>
+                                    <div style="font-size: 12px; color: #6b7280;">outstanding</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    content += `
+                            </div>
+                            <div style="text-align: right; margin-top: 8px; font-weight: 600; color: #374151;">
+                                ${apt} Total: KSh ${aptTotal.toLocaleString()}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            if (!hasOutstanding) {
+                content += `
+                    <div style="text-align: center; padding: 40px 20px; color: #10b981;">
+                        <div style="font-size: 48px; margin-bottom: 16px;">✅</div>
+                        <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">All Caught Up!</div>
+                        <div style="color: #6b7280;">No outstanding bills found.</div>
+                    </div>
+                `;
+            } else {
+                content += `
+                    <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 16px; text-align: center;">
+                        <div style="font-weight: 600; color: #92400e; font-size: 18px;">
+                            Total Outstanding: KSh ${totalOutstanding.toLocaleString()}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            content += `
+                    </div>
+                    <div style="padding: 16px 24px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; gap: 12px;">
+                        <button onclick="downloadOutstandingReport()" class="btn-success">📄 Download Report</button>
+                        <button onclick="this.closest('.modal').remove()">Close</button>
+                    </div>
+                </div>
+            `;
+            
+            modal.innerHTML = content;
+            document.body.appendChild(modal);
+            
+            modal.onclick = (e) => {
+                if (e.target === modal) modal.remove();
+            };
+        }
+
+        function showTenantForm(apt = '') {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            
+            const isEdit = apt !== '';
+            const tenant = isEdit ? data.tenants[apt] : {
+                name: '', phone: '', email: '', moveInDate: '', securityDeposit: 0, status: 'active'
+            };
+            
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div style="padding: 24px; border-bottom: 1px solid #e5e7eb;">
+                        <h2 style="margin: 0;">${isEdit ? 'Edit' : 'Add'} Tenant${isEdit ? ' - ' + apt : ''}</h2>
+                    </div>
+                    <div style="padding: 24px;">
+                        ${!isEdit ? `
+                        <div class="form-group">
+                            <label>Apartment:</label>
+                            <select id="tenantApartment">
+                                ${apartments.map(a => `<option value="${a}">${a}</option>`).join('')}
+                            </select>
+                        </div>
+                        ` : ''}
+                        <div class="form-group">
+                            <label>Tenant Name:</label>
+                            <input type="text" id="tenantName" value="${tenant.name}">
+                        </div>
+                        <div class="form-row">
+                            <div>
+                                <label>Phone Number:</label>
+                                <input type="tel" id="tenantPhone" value="${tenant.phone}">
+                            </div>
+                            <div>
+                                <label>Email:</label>
+                                <input type="email" id="tenantEmail" value="${tenant.email}">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div>
+                                <label>Move-in Date:</label>
+                                <input type="date" id="tenantMoveIn" value="${tenant.moveInDate}">
+                            </div>
+                            <div>
+                                <label>Security Deposit (KSh):</label>
+                                <input type="number" id="tenantDeposit" value="${tenant.securityDeposit}">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Status:</label>
+                            <select id="tenantStatus">
+                                <option value="active" ${tenant.status === 'active' ? 'selected' : ''}>Active</option>
+                                <option value="notice" ${tenant.status === 'notice' ? 'selected' : ''}>Notice Given</option>
+                                <option value="moved_out" ${tenant.status === 'moved_out' ? 'selected' : ''}>Moved Out</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="padding: 16px 24px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; gap: 12px;">
+                        <button onclick="saveTenant('${apt}')" class="btn-success">💾 Save Tenant</button>
+                        <button onclick="this.closest('.modal').remove()" class="btn-secondary">Cancel</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function saveTenant(editApt = '') {
+            const apt = editApt || document.getElementById('tenantApartment').value;
+            
+            data.tenants[apt] = {
+                name: document.getElementById('tenantName').value,
+                phone: document.getElementById('tenantPhone').value,
+                email: document.getElementById('tenantEmail').value,
+                moveInDate: document.getElementById('tenantMoveIn').value,
+                securityDeposit: parseFloat(document.getElementById('tenantDeposit').value) || 0,
+                status: document.getElementById('tenantStatus').value
+            };
+            
+            saveToStorage();
+            renderTenants();
+            renderApartments();
+            document.querySelector('.modal').remove();
+        }
+
+        function renderTenants() {
+            const container = document.getElementById('tenantsContainer');
+            container.innerHTML = '';
+            
+            apartments.forEach(apt => {
+                const tenant = data.tenants[apt];
+                const statusColor = {
+                    active: '#10b981',
+                    notice: '#f59e0b',
+                    moved_out: '#6b7280'
+                }[tenant.status] || '#6b7280';
+                
+                const tenantCard = document.createElement('div');
+                tenantCard.style.cssText = `
+                    background: white;
+                    border: 1px solid #e5e7eb;
+                    border-radius: 8px;
+                    padding: 16px;
+                    margin-bottom: 12px;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                `;
+                
+                tenantCard.innerHTML = `
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 4px;">
+                            ${apt} - ${tenant.name || 'No tenant assigned'}
+                        </div>
+                        <div style="font-size: 14px; color: #6b7280;">
+                            ${tenant.phone} | ${tenant.email || 'No email'} | 
+                            Deposit: KSh ${tenant.securityDeposit.toLocaleString()}
+                        </div>
+                        <div style="font-size: 12px; color: ${statusColor}; font-weight: 500; text-transform: uppercase;">
+                            ${tenant.status.replace('_', ' ')}
+                        </div>
+                    </div>
+                    <button onclick="showTenantForm('${apt}')" style="padding: 6px 12px;">Edit</button>
+                `;
+                
+                container.appendChild(tenantCard);
+            });
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyContainer');
+            const aptFilter = document.getElementById('historyApartment').value;
+            const billFilter = document.getElementById('historyBillType').value;
+            
+            let filteredHistory = data.paymentHistory.filter(payment => {
+                if (aptFilter && payment.apartment !== aptFilter) return false;
+                if (billFilter && payment.billType !== billFilter) return false;
+                return true;
+            });
+            
+            // Sort by date descending
+            filteredHistory.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (filteredHistory.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #6b7280; padding: 40px;">No payment history found.</p>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f9fafb;">
+                                <th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e7eb;">Date</th>
+                                <th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e7eb;">Tenant</th>
+                                <th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e7eb;">Bill</th>
+                                <th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e7eb;">Month</th>
+                                <th style="padding: 12px; text-align: right; border-bottom: 1px solid #e5e7eb;">Amount</th>
+                                <th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e7eb;">Method</th>
+                                <th style="padding: 12px; text-align: right; border-bottom: 1px solid #e5e7eb;">Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${filteredHistory.map(payment => `
+                                <tr style="border-bottom: 1px solid #f3f4f6;">
+                                    <td style="padding: 12px;">${new Date(payment.date).toLocaleDateString()}</td>
+                                    <td style="padding: 12px;">${payment.tenant}</td>
+                                    <td style="padding: 12px;">${payment.billType}</td>
+                                    <td style="padding: 12px;">${months[parseInt(payment.month.split('-')[1])]} ${payment.month.split('-')[0]}</td>
+                                    <td style="padding: 12px; text-align: right; font-weight: 600; color: #10b981;">+KSh ${payment.amount.toLocaleString()}</td>
+                                    <td style="padding: 12px; text-transform: capitalize;">${payment.method}</td>
+                                    <td style="padding: 12px; text-align: right; color: ${payment.balance === 0 ? '#10b981' : '#f59e0b'};">
+                                        KSh ${payment.balance.toLocaleString()}
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function generateReceipt(apt, billType, monthKey) {
+            const billData = getDataForMonth(apt, billType, monthKey);
+            const tenant = data.tenants[apt];
+            const [year, month] = monthKey.split('-');
+            const monthName = months[parseInt(month)];
+            
+            const receipt = `
+PAYMENT RECEIPT
+${data.settings.propertyName}
+${'-'.repeat(40)}
+
+Receipt #: ${Date.now()}
+Date: ${new Date().toLocaleDateString()}
+Time: ${new Date().toLocaleTimeString()}
+
+${'-'.repeat(40)}
+TENANT INFORMATION
+${'-'.repeat(40)}
+Name: ${tenant.name || 'N/A'}
+Apartment: ${apt}
+Phone: ${tenant.phone || 'N/A'}
+
+${'-'.repeat(40)}
+PAYMENT DETAILS
+${'-'.repeat(40)}
+Bill Type: ${billType}
+Period: ${monthName} ${year}
+Amount Due: KSh ${billData.owed.toLocaleString()}
+Amount Paid: KSh ${billData.paid.toLocaleString()}
+Payment Method: ${billData.paymentMethod || 'Cash'}
+Balance: KSh ${(billData.owed - billData.paid).toLocaleString()}
+
+${'-'.repeat(40)}
+${data.settings.ownerName ? `Landlord: ${data.settings.ownerName}` : ''}
+Thank you for your payment!
+            `;
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div style="padding: 24px; border-bottom: 1px solid #e5e7eb;">
+                        <h2 style="margin: 0;">🧾 Payment Receipt</h2>
+                    </div>
+                    <div style="padding: 24px;">
+                        <div class="receipt">${receipt}</div>
+                    </div>
+                    <div style="padding: 16px 24px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; gap: 12px;">
+                        <button onclick="printReceipt('${receipt.replace(/'/g, "\\'")}')">🖨️ Print</button>
+                        <button onclick="downloadReceipt('${receipt.replace(/'/g, "\\'")}', '${apt}', '${billType}', '${monthKey}')">📄 Download</button>
+                        <button onclick="this.closest('.modal').remove()">Close</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function printReceipt(receiptText) {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head><title>Receipt</title></head>
+                    <body style="font-family: 'Courier New', monospace; white-space: pre-line; padding: 20px;">
+                        ${receiptText}
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        function downloadReceipt(receiptText, apt, billType, monthKey) {
+            const blob = new Blob([receiptText], {type: 'text/plain'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `receipt-${apt}-${billType}-${monthKey}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function showBackupManager() {
+            const lastBackup = localStorage.getItem('lastBackup');
+            const backupDate = lastBackup ? new Date(lastBackup).toLocaleString() : 'Never';
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div style="padding: 24px; border-bottom: 1px solid #e5e7eb;">
+                        <h2 style="margin: 0;">💾 Backup Manager</h2>
+                    </div>
+                    <div style="padding: 24px;">
+                        <div class="backup-info">
+                            <strong>Last Backup:</strong> ${backupDate}<br>
+                            <strong>Data Size:</strong> ${(JSON.stringify(data).length / 1024).toFixed(1)} KB<br>
+                            <strong>Total Records:</strong> ${data.paymentHistory.length} payments
+                        </div>
+                        
+                        <div class="form-group">
+                            <h3>Export Options</h3>
+                            <div style="display: flex; gap: 12px; margin: 12px 0;">
+                                <button onclick="exportData('json')" class="btn-success">📊 Export All Data (JSON)</button>
+                                <button onclick="exportData('csv')" class="btn-success">📈 Export Payment History (CSV)</button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <h3>Import Data</h3>
+                            <input type="file" id="importFile" accept=".json" style="margin: 8px 0;">
+                            <button onclick="importData()">📥 Import Data</button>
+                        </div>
+                    </div>
+                    <div style="padding: 16px 24px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end;">
+                        <button onclick="this.closest('.modal').remove()">Close</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function exportData(format = 'json') {
+            if (format === 'json') {
+                const exportData = {
+                    ...data,
+                    exportDate: new Date().toISOString(),
+                    version: '1.0'
+                };
+                
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], {type: 'application/json'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `rental-data-backup-${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            } else if (format === 'csv') {
+                const csvData = [
+                    ['Date', 'Tenant', 'Apartment', 'Bill Type', 'Month', 'Amount', 'Method', 'Balance']
+                ];
+                
+                data.paymentHistory.forEach(payment => {
+                    csvData.push([
+                        new Date(payment.date).toLocaleDateString(),
+                        payment.tenant,
+                        payment.apartment,
+                        payment.billType,
+                        payment.month,
+                        payment.amount,
+                        payment.method,
+                        payment.balance
+                    ]);
+                });
+                
+                const csvContent = csvData.map(row => row.join(',')).join('\n');
+                const blob = new Blob([csvContent], {type: 'text/csv'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `payment-history-${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        function importData() {
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
+            
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (confirm('This will overwrite all current data. Are you sure?')) {
+                        data = importedData;
+                        saveToStorage();
+                        location.reload();
+                    }
+                } catch (error) {
+                    alert('Error importing data: Invalid file format');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function saveSettings() {
+            data.settings = {
+                propertyName: document.getElementById('propertyName').value,
+                ownerName: document.getElementById('ownerName').value,
+                defaultRent: parseFloat(document.getElementById('defaultRent').value) || 95000,
+                defaultService: parseFloat(document.getElementById('defaultService').value) || 9500,
+                reminderDays: parseInt(document.getElementById('reminderDays').value) || 5,
+                backupInterval: document.getElementById('backupInterval').value
+            };
+            
+            saveToStorage();
+            document.title = data.settings.propertyName + ' - Rental Manager';
+            document.querySelector('h1').textContent = '🏢 ' + data.settings.propertyName;
+            
+            alert('Settings saved successfully!');
+        }
+
+        function showApartmentSettings(apt) {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div style="padding: 24px; border-bottom: 1px solid #e5e7eb;">
+                        <h2 style="margin: 0;">⚙️ ${apt} Settings</h2>
+                    </div>
+                    <div style="padding: 24px;">
+                        <h3>Default Bill Amounts</h3>
+                        ${billTypes.map(bill => `
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin: 12px 0;">
+                                <label>${bill}:</label>
+                                <div style="display: flex; align-items: center; gap: 4px;">
+                                    <span style="color: #6b7280; font-size: 12px;">KSh</span>
+                                    <input type="number" 
+                                           value="${data.apartmentDefaults[apt][bill]}" 
+                                           onchange="updateApartmentDefault('${apt}', '${bill}', this.value)"
+                                           style="width: 100px; padding: 6px; border: 1px solid #d1d5db; border-radius: 4px; text-align: right;">
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="padding: 16px 24px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between;">
+                        <button onclick="saveApartmentSettings('${apt}')" class="btn-success">💾 Save</button>
+                        <button onclick="this.closest('.modal').remove()">Close</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function updateApartmentDefault(apt, bill, value) {
+            data.apartmentDefaults[apt][bill] = parseFloat(value) || 0;
+        }
+
+        function saveApartmentSettings(apt) {
+            saveToStorage();
+            renderApartments();
+            document.querySelector('.modal').remove();
+        }
+
+        function generateMonthlyReport() {
+            const key = getCurrentKey();
+            const [year, month] = key.split('-');
+            const monthName = months[parseInt(month)];
+            
+            let report = `MONTHLY REPORT - ${monthName} ${year}\n`;
+            report += `Generated: ${new Date().toLocaleString()}\n`;
+            report += '='.repeat(60) + '\n\n';
+            
+            let totalOwed = 0, totalPaid = 0;
+            
+            report += 'APARTMENT BREAKDOWN:\n';
+            report += '-'.repeat(60) + '\n';
+            
+            apartments.forEach(apt => {
+                const tenant = data.tenants[apt];
+                let aptOwed = 0, aptPaid = 0;
+                
+                report += `\n${apt} - ${tenant.name || 'No tenant'}\n`;
+                
+                billTypes.forEach(bill => {
+                    const billData = getDataForMonth(apt, bill, key);
+                    const status = getStatus(billData.owed, billData.paid);
+                    const statusText = { paid: '✓', partial: '◐', pending: '✗', overpaid: '💎' }[status];
+                    
+                    report += `  ${bill}: KSh ${billData.owed.toLocaleString()} | Paid: KSh ${billData.paid.toLocaleString()} ${statusText}\n`;
+                    
+                    aptOwed += billData.owed;
+                    aptPaid += billData.paid;
+                });
+                
+                report += `  TOTAL: KSh ${aptPaid.toLocaleString()} / KSh ${aptOwed.toLocaleString()}\n`;
+                
+                totalOwed += aptOwed;
+                totalPaid += aptPaid;
+            });
+            
+            report += '\n' + '='.repeat(60) + '\n';
+            report += 'SUMMARY:\n';
+            report += `Total Expected: KSh ${totalOwed.toLocaleString()}\n`;
+            report += `Total Collected: KSh ${totalPaid.toLocaleString()}\n`;
+            report += `Outstanding: KSh ${(totalOwed - totalPaid).toLocaleString()}\n`;
+            report += `Collection Rate: ${totalOwed > 0 ? ((totalPaid / totalOwed) * 100).toFixed(1) : 0}%\n`;
+            
+            const blob = new Blob([report], {type: 'text/plain'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `monthly-report-${monthName}-${year}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadOutstandingReport() {
+            // Implementation similar to showOutstandingReport but for download
+            let report = 'OUTSTANDING BILLS REPORT\n';
+            report += 'Generated: ' + new Date().toLocaleString() + '\n';
+            report += '=' + '='.repeat(50) + '\n\n';
+            
+            let totalOutstanding = 0;
+            
+            apartments.forEach(apt => {
+                const currentKey = getCurrentKey();
+                const outstanding = getOutstandingBillsForApartment(apt, currentKey);
+                
+                if (outstanding.length > 0) {
+                    let aptTotal = 0;
+                    
+                    report += `${apt}:\n`;
+                    outstanding.forEach(item => {
+                        aptTotal += item.outstanding;
+                        totalOutstanding += item.outstanding;
+                        report += `  ${item.bill} (${item.month}):\n`;
+                        report += `    Owed: KSh ${item.owed.toLocaleString()}\n`;
+                        report += `    Paid: KSh ${item.paid.toLocaleString()}\n`;
+                        report += `    Outstanding: KSh ${item.outstanding.toLocaleString()}\n\n`;
+                    });
+                    report += `  ${apt} Total Outstanding: KSh ${aptTotal.toLocaleString()}\n`;
+                    report += '-'.repeat(30) + '\n\n';
+                }
+            });
+            
+            report += `TOTAL OUTSTANDING: KSh ${totalOutstanding.toLocaleString()}\n`;
+            
+            const blob = new Blob([report], {type: 'text/plain'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `outstanding-bills-report-${new Date().toISOString().split('T')[0]}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function renderCurrentView() {
+            const activeTab = document.querySelector('.tab.active').textContent.trim();
+            if (activeTab.includes('Payments')) renderApartments();
+            else if (activeTab.includes('Tenants')) renderTenants();
+            else if (activeTab.includes('History')) renderHistory();
+        }
+
+        function initializeSelectors() {
+            // Initialize month selector
+            const monthSelect = document.getElementById('monthSelect');
+            months.forEach((month, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = month;
+                monthSelect.appendChild(option);
+            });
+            monthSelect.value = new Date().getMonth();
+            
+            // Initialize year selector
+            const yearSelect = document.getElementById('yearSelect');
+            for (let year = 2024; year <= 2030; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                if (year === new Date().getFullYear()) option.selected = true;
+                yearSelect.appendChild(option);
+            }
+            
+            // Initialize history filters
+            const historyApt = document.getElementById('historyApartment');
+            const historyBill = document.getElementById('historyBillType');
+            
+            apartments.forEach(apt => {
+                const option = document.createElement('option');
+                option.value = apt;
+                option.textContent = apt;
+                historyApt.appendChild(option);
+            });
+            
+            billTypes.forEach(bill => {
+                const option = document.createElement('option');
+                option.value = bill;
+                option.textContent = bill;
+                historyBill.appendChild(option);
+            });
+        }
+
+        // Event listeners
+        document.getElementById('monthSelect').addEventListener('change', renderApartments);
+        document.getElementById('yearSelect').addEventListener('change', renderApartments);
+        document.getElementById('historyApartment').addEventListener('change', renderHistory);
+        document.getElementById('historyBillType').addEventListener('change', renderHistory);
+
+        // Initialize application
+        initializeData();
+        initializeSelectors();
+        renderApartments();
+
+        // Auto-backup every 24 hours
+        setInterval(() => {
+            const lastBackup = localStorage.getItem('lastBackup');
+            const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+            
+            if (!lastBackup || new Date(lastBackup) < oneDayAgo) {
+                saveToStorage();
+                console.log('Auto-backup completed');
+            }
+        }, 60 * 60 * 1000); // Check every hour
+    </script>
+</body>
+</html>
